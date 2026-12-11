@@ -1,7 +1,14 @@
 import { defaultAnimation, exitFallbackMs, resolveAnimation } from './animation';
 import type { ResolvedAnimation } from './animation';
 import type {
-  ToastContent, ToastRender, PromiseMessages, ToastData, ToastOptions, ToastPatch, ToastType,
+  ToastContent,
+  ToastRender,
+  PromiseMessages,
+  ToastData,
+  ToastOptions,
+  ToastPatch,
+  ToastType,
+  ToastAction,
 } from './types';
 
 const DEFAULT_DURATION = 4000;
@@ -60,6 +67,12 @@ function show(content: ToastContent, opts: ToastOptions = {}, type?: ToastType) 
 }
 
 /** Change a live toast (e.g. loading -> success). Re-arms the auto-dismiss timer. */
+export function pressAction(id: string, action: ToastAction | undefined) {
+  if (!action) return;
+  action.onPress();
+  if (action.dismissOnPress !== false) dismiss(id);
+}
+
 export function update(id: string, patch: ToastPatch) {
   toasts = toasts.map((t) => (t.id === id ? { ...t, ...patch } : t));
   emit();

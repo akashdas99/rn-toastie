@@ -115,6 +115,26 @@ toast("Message deleted", {
 });
 ```
 
+Pass `dismissOnPress: false` to keep the toast open, for example to show retry progress in place:
+
+```ts
+const id = toast.error("Upload failed", {
+  action: {
+    label: "Retry",
+    dismissOnPress: false,
+    onPress: async () => {
+      toast.update(id, { type: "loading", title: "Retrying...", action: undefined, duration: Infinity });
+      try {
+        await upload();
+        toast.update(id, { type: "success", title: "Uploaded", duration: 4000 });
+      } catch {
+        toast.update(id, { type: "error", title: "Retry failed", duration: 4000 });
+      }
+    },
+  },
+});
+```
+
 ### Promise
 
 ```ts
@@ -190,7 +210,7 @@ Each toast runs its own timer, so the oldest leaves first.
 | `description`        |                                 | Second line of text                                                      |
 | `type`               | `'default'`                     | `'default'`, `'success'`, `'error'`, `'info'` or `'loading'`             |
 | `duration`           | `4000` (`Infinity` for loading) | ms until auto-dismiss. `Infinity` = never                                |
-| `action`             |                                 | `{ label, onPress }` button. Pressing it runs `onPress`, then dismisses  |
+| `action`             |                                 | `{ label, onPress, dismissOnPress? }` button. Pressing it runs `onPress`, then dismisses unless `dismissOnPress: false` |
 | `icon`               |                                 | Custom `ReactNode` replacing the built-in icon (and the loading spinner) |
 | `closeButton`        | Toaster's `closeButton`         | Show the close (x) button. Never shown on custom toasts                  |
 | `onOpen`             |                                 | Called once when the toast appears                                       |

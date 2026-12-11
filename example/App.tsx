@@ -15,7 +15,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { StatusBar } from 'expo-status-bar';
 import { Toaster, toast } from 'rn-toastie';
 import type {
-  ToastAnimationPreset, ToastOffset, ToastPeekSide, ToastPosition, ToastStyles,
+  ToastAction, ToastAnimationPreset, ToastOffset, ToastPeekSide, ToastPosition, ToastStyles,
 } from 'rn-toastie';
 
 type PeekSideChoice = ToastPeekSide | 'default';
@@ -26,6 +26,30 @@ const BOTTOM_POSITIONS: ToastPosition[] = ['bottom', 'bottom-left', 'bottom-cent
 
 const PRESETS: ToastAnimationPreset[] = ['slide', 'fade', 'scale', 'none'];
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+function retryDemo() {
+  let attempts = 0;
+  const action: ToastAction = {
+    label: 'Retry',
+    dismissOnPress: false,
+    onPress: async () => {
+      toast.update(id, {
+        type: 'loading', title: 'Retrying...', description: undefined,
+        action: undefined, duration: Infinity,
+      });
+      await wait(1500);
+      if (++attempts < 2) {
+        toast.update(id, {
+          type: 'error', title: 'Still offline', description: 'Try once more',
+          action, duration: 6000,
+        });
+      } else {
+        toast.update(id, { type: 'success', title: 'Uploaded', duration: 3000 });
+      }
+    },
+  };
+  const id = toast.error('Upload failed', { description: 'Network error', action, duration: 6000 });
+}
 
 const OFFSET_CHOICES: { label: string; value: number }[] = [
   { label: 'default', value: 0 },
@@ -168,6 +192,7 @@ function AppBody() {
             duration: 6000,
           }),
       },
+      { label: 'Retry in place', run: retryDemo },
       {
         label: 'Styled variants',
         run: () => {
