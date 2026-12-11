@@ -215,6 +215,14 @@ describe('pressAction', () => {
     expect(getSnapshot()[0].dismissed).toBe(true);
   });
 
+  it('does nothing when there is no action', () => {
+    toast('Saved');
+
+    press();
+
+    expect(getSnapshot()[0].dismissed).toBe(false);
+  });
+
   it('keeps the toast open and updatable when dismissOnPress is false', () => {
     const id = toast.error('Upload failed', {
       action: {

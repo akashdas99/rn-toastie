@@ -68,8 +68,9 @@ function show(content: ToastContent, opts: ToastOptions = {}, type?: ToastType) 
 
 /** Change a live toast (e.g. loading -> success). Re-arms the auto-dismiss timer. */
 export function pressAction(id: string, action: ToastAction | undefined) {
-  action?.onPress();
-  if (action?.dismissOnPress !== false) dismiss(id);
+  if (!action) return;
+  action.onPress();
+  if (action.dismissOnPress !== false) dismiss(id);
 }
 
 export function update(id: string, patch: ToastPatch) {
