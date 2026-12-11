@@ -17,7 +17,7 @@ import { exitFallbackMs, resolveAnimation } from './animation';
 import { stackOffsetSign, toastFrame } from './layout';
 import type { ResolvedAnimation } from './animation';
 import { runOnRN } from './compat';
-import { dismiss, remove, update } from './store';
+import { dismiss, pressAction, remove, update } from './store';
 import type { ToastTheme } from './theme';
 import { ToastIcon } from './ToastIcon';
 import type { ReactNode } from 'react';
@@ -188,8 +188,7 @@ export function ToastItem({
   ]);
 
   const handleAction = useCallback(() => {
-    toast.action?.onPress();
-    dismiss(toast.id);
+    pressAction(toast.id, toast.action);
   }, [toast.action, toast.id]);
 
   const handleClose = useCallback(() => {

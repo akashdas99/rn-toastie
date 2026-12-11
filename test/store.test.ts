@@ -1,4 +1,4 @@
-import { getSnapshot, setToasterAnimation, subscribe, toast } from '../src/store';
+import { getSnapshot, pressAction, setToasterAnimation, subscribe, toast, update } from '../src/store';
 import { defaultAnimation, resolveAnimation } from '../src/animation';
 
 const ids = () => getSnapshot().map((t) => t.id);
@@ -199,5 +199,38 @@ describe('toast', () => {
 
     await expect(run).rejects.toThrow('nope');
     expect(getSnapshot()[0]).toMatchObject({ title: 'nope', type: 'error', duration: 4000 });
+  });
+});
+
+describe('pressAction', () => {
+  const press = () => pressAction(getSnapshot()[0].id, getSnapshot()[0].action);
+
+  it('runs onPress then dismisses by default', () => {
+    const onPress = jest.fn();
+    toast('Deleted', { action: { label: 'Undo', onPress } });
+
+    press();
+
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(getSnapshot()[0].dismissed).toBe(true);
+  });
+
+  it('keeps the toast open and updatable when dismissOnPress is false', () => {
+    const id = toast.error('Upload failed', {
+      action: {
+        label: 'Retry',
+        dismissOnPress: false,
+        onPress: () => update(id, { type: 'loading', title: 'Retrying', action: undefined }),
+      },
+    });
+
+    press();
+
+    expect(getSnapshot()[0]).toMatchObject({
+      id,
+      type: 'loading',
+      title: 'Retrying',
+      dismissed: false,
+    });
   });
 });

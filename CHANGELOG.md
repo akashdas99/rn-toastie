@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.3 - 2026-12-11
+
+### Added
+
+- `action.dismissOnPress`: set `false` to keep the toast open after the action button is pressed.
+
 ## 0.2.2 - 2026-11-12
 
 ### Fixed

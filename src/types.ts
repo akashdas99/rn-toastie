@@ -95,6 +95,8 @@ export type ToastOffset =
 export interface ToastAction {
   label: string;
   onPress: () => void;
+  /** Set false to keep the toast open after onPress. Defaults to true. */
+  dismissOnPress?: boolean;
 }
 
 export interface ToastOptions {
@@ -103,7 +105,7 @@ export interface ToastOptions {
   type?: ToastType;
   /** ms before auto-dismiss. Use Infinity to keep until dismissed. */
   duration?: number;
-  /** Button shown on the right. Pressing it runs onPress, then dismisses. */
+  /** Button shown on the right. Pressing it runs onPress, then dismisses unless `dismissOnPress` is false. */
   action?: ToastAction;
   /** Called once when the toast appears on screen. */
   onOpen?: () => void;
